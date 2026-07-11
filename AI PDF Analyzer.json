@@ -1,0 +1,194 @@
+{
+  "name": "AI PDF Analyzer",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Upload file",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Upload file",
+              "fieldType": "file",
+              "fieldName": "PDF",
+              "acceptFileTypes": "PDF"
+            },
+            {
+              "fieldLabel": "=email",
+              "fieldType": "email",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -512,
+        -96
+      ],
+      "id": "",
+      "name": "On form submission",
+      "webhookId": "f9d95a6d-f3bd-4a2e-b97c-f7c115ad4bd5"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are an expert PDF summarizer.  Read the PDF carefully and provide the response in Markdown.  # Title  ## Summary  ## Key Points  ## Important Numbers  ## Conclusion  PDF Content:  {{ $json.text }}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -128,
+        -48
+      ],
+      "id": "",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        80
+      ],
+      "id": "",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "GR5Yj1rnV7NBTggE",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 448,
+        "width": 1184,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -544,
+        -192
+      ],
+      "typeVersion": 1,
+      "id": "8758d6bb-fcd8-4f60-9f96-657181791d43",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "PDF",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -304,
+        -96
+      ],
+      "id": "8c53cd72-e437-49ee-8ca1-e06711396027",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $node[\"On form submission\"].json.email }}",
+        "subject": "AI PDF Summary Report",
+        "emailType": "text",
+        "message": "={{ \"AI PDF SUMMARY REPORT  Hello,  Your uploaded PDF has been analyzed successfully.  ----------------------------------------  \" + $('Basic LLM Chain').item.json.text + \"  ----------------------------------------  Generated Automatically  • AI PDF Summarizer • Google Gemini • n8n Workflow Automation  Thank you.\" }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        -48
+      ],
+      "id": "b9d9ffd9-9199-4698-b4ec-f7730862f1a3",
+      "name": "Send a message",
+      "webhookId": "ccc76288-2a9b-4652-a0c1-7a98953e7d75",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Yxt9DqFqaoEnGdVY",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "00c7ab4d-7006-4c9f-a15f-9d23f8cccc85",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "69931be3926480b3a4e9121100ca6a74706eec30dcc070be57ba52eada05a0c6"
+  },
+  "nodeGroups": [],
+  "id": "wEhnfLqDapyiIJ7B",
+  "tags": []
+}
